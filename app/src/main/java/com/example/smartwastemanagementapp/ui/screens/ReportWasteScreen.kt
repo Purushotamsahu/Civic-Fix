@@ -44,6 +44,11 @@ import com.example.smartwastemanagementapp.ui.theme.EcoGreen40
 import com.example.smartwastemanagementapp.viewmodel.WasteViewModel
 import com.google.android.gms.location.LocationServices
 import com.google.android.gms.location.Priority
+import com.google.android.gms.maps.CameraUpdateFactory
+import com.google.android.gms.maps.model.CameraPosition
+import com.google.android.gms.maps.model.LatLng
+import com.google.firebase.auth.FirebaseAuth
+import com.example.smartwastemanagementapp.util.LanguageManager
 import com.google.maps.android.compose.*
 import java.io.File
 import java.text.SimpleDateFormat
@@ -71,7 +76,7 @@ fun ReportWasteScreen(
     var showSuccessDialog by remember { mutableStateOf(false) }
 
     fun isUserAuthenticated(): Boolean {
-        return com.google.firebase.auth.FirebaseAuth.getInstance().currentUser != null
+        return FirebaseAuth.getInstance().currentUser != null
     }
 
     val aiDescription by viewModel.aiDescription
@@ -82,7 +87,7 @@ fun ReportWasteScreen(
     val errorMsg      by viewModel.error
 
     LaunchedEffect(aiDescription, aiDescriptionHi) {
-        val currentLang = com.example.smartwastemanagementapp.util.LanguageManager.getSelectedLanguage(context)
+        val currentLang = LanguageManager.getSelectedLanguage(context)
         if (currentLang == "hi" && aiDescriptionHi != null) {
             description = aiDescriptionHi!!
         } else if (aiDescription != null) {
@@ -330,11 +335,11 @@ fun ReportWasteScreen(
 
             Card(modifier = Modifier.fillMaxWidth().height(200.dp), shape = RoundedCornerShape(16.dp)) {
                 Box {
-                    val cameraPositionState = rememberCameraPositionState { position = com.google.android.gms.maps.model.CameraPosition.fromLatLngZoom(com.google.android.gms.maps.model.LatLng(location?.first ?: 20.5937, location?.second ?: 78.9629), if (location != null) 15f else 5f) }
+                    val cameraPositionState = rememberCameraPositionState { position = CameraPosition.fromLatLngZoom(LatLng(location?.first ?: 20.5937, location?.second ?: 78.9629), if (location != null) 15f else 5f) }
                     var initialLocationSet by remember { mutableStateOf(false) }
-                    LaunchedEffect(location) { if (location != null && !initialLocationSet) { cameraPositionState.animate(com.google.android.gms.maps.CameraUpdateFactory.newLatLngZoom(com.google.android.gms.maps.model.LatLng(location!!.first, location!!.second), 15f)); initialLocationSet = true } }
+                    LaunchedEffect(location) { if (location != null && !initialLocationSet) { cameraPositionState.animate(CameraUpdateFactory.newLatLngZoom(LatLng(location!!.first, location!!.second), 15f)); initialLocationSet = true } }
                     GoogleMap(modifier = Modifier.fillMaxSize(), cameraPositionState = cameraPositionState, onMapClick = { latLng -> location = latLng.latitude to latLng.longitude; fetchAddress(latLng.latitude, latLng.longitude) }, uiSettings = MapUiSettings(zoomControlsEnabled = false, myLocationButtonEnabled = false)) {
-                        location?.let { Marker(state = MarkerState(com.google.android.gms.maps.model.LatLng(it.first, it.second)), title = "Waste Location") }
+                        location?.let { Marker(state = MarkerState(LatLng(it.first, it.second)), title = "Waste Location") }
                     }
                     Surface(modifier = Modifier.align(Alignment.TopEnd).padding(8.dp), shape = RoundedCornerShape(8.dp), color = MaterialTheme.colorScheme.surface.copy(alpha = 0.8f)) {
                         Text(stringResource(R.string.tap_map_hint), modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp), style = MaterialTheme.typography.labelSmall)
